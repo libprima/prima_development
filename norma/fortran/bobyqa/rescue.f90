@@ -18,7 +18,7 @@ module rescue_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Thursday, March 14, 2024 PM02:26:32
+! Last Modified: Mon 07 Dec 2026 04:14:58 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -382,7 +382,8 @@ do iter = 1, maxiter
     ! WMV'*H*WMV = WMV' * [Z*Z', B2^T; B1, B2] * WMV with Z = ZMAT, B1 = BMAT(:, 1:NPT), and
     ! B2 = BMAT(:, NPT+1:NPT+N). Denoting W1 = WMV(1:NPT) and W2 = WMV(NPT+1:NPT+N), we then have
     ! WMV'*H*WMV = ||W1'*Z||^2 + 2*W1'*B1*W2 + W1'*B2*W2 = ||W1'*Z||^2 + W1'(B1*W2 + [B1, B2]*WMV).
-    bsum = inprod(wmv(1:n), matprod(bmat(:, 1:npt), wmv(1:npt)) + matprod(bmat, wmv))
+    !bsum = inprod(wmv(1:n), matprod(bmat(:, 1:npt), wmv(1:npt)) + matprod(bmat, wmv))
+    bsum = inprod(wmv(npt+1:npt+n), matprod(bmat(:, 1:npt), wmv(1:npt)) + matprod(bmat, wmv))
     beta = HALF * sum(xpt(:, korig)**2)**2 - sum(matprod(wmv(1:npt), zmat)**2) - bsum
 
     ! Finally, set VLAG(KOPT) to the correct value.
