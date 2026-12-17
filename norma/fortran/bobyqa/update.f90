@@ -147,7 +147,7 @@ call symmetrize(bmat(:, npt + 1:npt + n))
 ztest = 1.0E-20_RP * maxval(abs(zmat))
 do j = 2, npt - n - 1_IK
 !    if (abs(zmat(knew, j)) > ztest) then
-    if (abs(zmat(knew, j)) > 1.0E-20 * maxval(abs(zmat))) then
+    if (abs(zmat(knew, j)) > 1.0D-20 * maxval(abs(zmat))) then
         grot = planerot(zmat(knew, [1_IK, j]))
         zmat(:, [1_IK, j]) = matprod(zmat(:, [1_IK, j]), transpose(grot))
     end if

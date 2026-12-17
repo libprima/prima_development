@@ -278,7 +278,7 @@ do tr = 1, maxtr
     ! Set QRED to the reduction of the quadratic model when the move D is made from XOPT. QRED
     ! should be positive. If it is nonpositive due to rounding errors, we will not take this step.
     qred = -quadinc(d, xpt, gopt, pq, hq)
-    trfail = (.not. qred > 1.0E-6 * rho**2)  ! QRED is tiny/negative, or NaN.
+    trfail = (.not. qred > 1.0E-6_RP * rho**2)  ! QRED is tiny/negative, or NaN.
 
     if (shortd .or. trfail) then
         ! In this case, do nothing but reducing DELTA. Afterward, DELTA < DNORM may occur.
@@ -297,7 +297,7 @@ do tr = 1, maxtr
         do k = 1, npt
             distsq(k) = sum((x - (xbase + xpt(:, k)))**2)
         end do
-        if (any(distsq <= (1.0E-3 * rhoend)**2)) then
+        if (any(distsq <= (1.0E-3_RP * rhoend)**2)) then
             f = fval(minloc(distsq, dim=1))
         else
             call evaluate(calfun, x, f)
@@ -547,7 +547,7 @@ do tr = 1, maxtr
         do k = 1, npt
             distsq(k) = sum((x - (xbase + xpt(:, k)))**2)
         end do
-        if (any(distsq <= (1.0E-3 * rhoend)**2)) then
+        if (any(distsq <= (1.0E-3_RP * rhoend)**2)) then
             f = fval(minloc(distsq, dim=1))
         else
             call evaluate(calfun, x, f)

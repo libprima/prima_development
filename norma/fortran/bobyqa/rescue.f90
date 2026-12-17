@@ -490,7 +490,7 @@ if (nprov > 0) then
             xpt(iq, kpt) = xq
         end if
 
-        if (sum(abs(x - xpt(:, kpt))) <= 1.0E-2 * delta .or. .not. is_finite(sum(abs(xpt(:, kpt))))) then
+        if (sum(abs(x - xpt(:, kpt))) <= 1.0E-2_RP * delta .or. .not. is_finite(sum(abs(xpt(:, kpt))))) then
             xpt(:, kpt) = x
             cycle
         end if
@@ -724,7 +724,7 @@ vlag(knew) = vlag(knew) - ONE
 ztest = 1.0E-20_RP * maxval(abs(zmat))
 do j = 2, npt - n - 1_IK
     !if (abs(zmat(knew, j)) > ztest) then
-    if (abs(zmat(knew, j)) > 1.0E-20 * maxval(abs(zmat))) then
+    if (abs(zmat(knew, j)) > 1.0D-20 * maxval(abs(zmat))) then
         grot = planerot(zmat(knew, [1_IK, j]))
         zmat(:, [1_IK, j]) = matprod(zmat(:, [1_IK, j]), transpose(grot))
     end if

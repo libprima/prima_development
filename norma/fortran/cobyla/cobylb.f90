@@ -397,7 +397,7 @@ do tr = 1, maxtr
     ! Evaluate PREREM, which is the predicted reduction in the merit function.
     ! In theory, PREREM >= 0 and it is 0 iff CPEN = 0 = PREREF. This may not be true numerically.
     prerem = preref+cpen*prerec
-    trfail = (.not. prerem > 1.0E-6 * min(cpen, ONE) * rho)  ! PREREM is tiny/negative or NaN.
+    trfail = (.not. prerem > 1.0E-6_RP * min(cpen, ONE) * rho)  ! PREREM is tiny/negative or NaN.
 
     if (shortd .or. trfail) then
         ! Reduce DELTA if D is short or D fails to render PREREM > 0. The latter can happen due to
@@ -412,7 +412,7 @@ do tr = 1, maxtr
 
         distsq(1:n) = [(sum((x - (sim(:, j) + sim(:, n+1)))**2), j = 1, n)]
         distsq(n+1) = sum((x-sim(:, n+1))**2)
-        if (any(distsq <= (1.0E-4 * rhoend)**2)) then
+        if (any(distsq <= (1.0E-4_RP * rhoend)**2)) then
             j = minloc(distsq, dim = 1, mask=.not. is_nan(distsq))
             f = fval(j)
             constr = conmat(:, j)
@@ -593,7 +593,7 @@ do tr = 1, maxtr
 
         distsq(1:n) = [(sum((x - (sim(:, j) + sim(:, n+1)))**2), j = 1, n)]
         distsq(n+1) = sum((x-sim(:, n+1))**2)
-        if (any(distsq <= (1.0E-4 * rhoend)**2)) then
+        if (any(distsq <= (1.0E-4_RP * rhoend)**2)) then
             j = minloc(distsq, dim = 1, mask=.not. is_nan(distsq))
             f = fval(j)
             constr = conmat(:, j)
