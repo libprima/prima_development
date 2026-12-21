@@ -32,7 +32,7 @@ module bobyqb_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Tue 22 Dec 2026 01:40:46 AM CST
+! Last Modified: Tue 22 Dec 2026 02:00:14 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -337,7 +337,7 @@ do tr = 1, maxtr
         x = xinbd(xbase, xpt(:, kopt) + d, xl, xu, sl, su)  ! X = XBASE + XOPT + D without rounding.
         distsq = [(sum((x - xinbd(xbase, xpt(:, k), xl, xu, sl, su))**2, dim=1), k=1,npt)]
         k = minloc(distsq, dim=1)  ! Find the index of the closest interpolation point to X.
-        if (distsq(k) <= (1.0E-3_RP * rhoend)**2) then
+        if (distsq(k) <= (1.0E-4_RP * rhoend)**2) then
             f = fval(k)
             evaluated = .false.
         else
@@ -552,7 +552,7 @@ do tr = 1, maxtr
             x = xinbd(xbase, xpt(:, kopt) + d, xl, xu, sl, su)  ! X = XBASE + XOPT + D without rounding.
             distsq = [(sum((x - xinbd(xbase, xpt(:, k), xl, xu, sl, su))**2, dim=1), k=1,npt)]
             k = minloc(distsq, dim=1)  ! Find the index of the closest interpolation point to X.
-            if (distsq(k) <= (1.0E-3_RP * rhoend)**2) then
+            if (distsq(k) <= (1.0E-4_RP * rhoend)**2) then
                 f = fval(k)
                 evaluated = .false.
             else
