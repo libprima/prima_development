@@ -32,7 +32,7 @@ module bobyqb_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Thursday, April 04, 2024 PM05:54:35
+! Last Modified: Mon 21 Dec 2026 02:56:39 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -628,7 +628,7 @@ if (info == SMALL_TR_RADIUS .and. shortd .and. dnorm > 0.1_RP * rhoend .and. nf 
 end if
 
 ! Choose the [X, F] to return: either the current [X, F] or [XBASE + XOPT, FOPT].
-if (fval(kopt) < f .or. is_nan(f)) then
+if (fval(kopt) <= f .or. is_nan(f)) then
     x = xinbd(xbase, xpt(:, kopt), xl, xu, sl, su)  ! In precise arithmetic, X = XBASE + XOPT.
     f = fval(kopt)
 end if
