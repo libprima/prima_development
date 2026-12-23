@@ -42,7 +42,7 @@ module cobylb_mod
 !
 ! Started: July 2021
 !
-! Last Modified: Mon 21 Jul 2025 01:35:21 AM PDT
+! Last Modified: Thu 24 Dec 2026 12:28:43 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -58,7 +58,7 @@ subroutine cobylb(calcfc, iprint, maxfilt, maxfun, amat, bvec, ctol, cweight, et
 !--------------------------------------------------------------------------------------------------!
 ! This subroutine performs the actual calculations of COBYLA.
 !
-! IPRINT, MAXFILT, MAXFUN, MAXHIST, CTOL, CWEIGHT, ETA1, ETA2, FTARGET, GAMMA1, GAMMA2, RHOBEG, 
+! IPRINT, MAXFILT, MAXFUN, MAXHIST, CTOL, CWEIGHT, ETA1, ETA2, FTARGET, GAMMA1, GAMMA2, RHOBEG,
 ! RHOEND, X, NF, F, XHIST, FHIST, CHIST, CONHIST, CSTRV and INFO are identical to the corresponding
 ! arguments in subroutine COBYLA.
 !--------------------------------------------------------------------------------------------------!
@@ -244,7 +244,7 @@ calcfc_ptr => calcfc
 ! Initialize SIM, SIMI, FVAL, CONMAT, and CVAL, together with the history, NF, and EVALUATED.
 ! After the initialization, SIM(:, N+1) holds the vertex of the initial simplex with the smallest
 ! function value (regardless of the constraint violation), and SIM(:, 1:N) holds the displacements
-! from the other vertices to SIM(:, N+1). FVAL, CONMAT, and CVAL hold the function values, 
+! from the other vertices to SIM(:, N+1). FVAL, CONMAT, and CVAL hold the function values,
 ! constraint values, and constraint violations on the vertices in the order corresponding to SIM.
 call initxfc(calcfc_internal, iprint, maxfun, constr, ctol, f, ftarget, rhobeg, x, nf, chist, conhist, &
    & conmat, cval, fhist, fval, sim, simi, xhist, evaluated, subinfo)
@@ -297,7 +297,7 @@ end if
 
 ! Set some more initial values.
 ! We must initialize ACTREM and PREREM. Otherwise, when SHORTD = TRUE, compilers may raise a
-! run-time error that they are undefined. But their values will not be used: when SHORTD = FALSE, 
+! run-time error that they are undefined. But their values will not be used: when SHORTD = FALSE,
 ! they will be overwritten; when SHORTD = TRUE, the values are used only in BAD_TRSTEP, which is
 ! TRUE regardless of ACTREM or PREREM. Similar for PREREC, PREREF, PREREM, RATIO, and JDROP_TR.
 ! No need to initialize SHORTD unless MAXTR < 1, but some compilers may complain if we do not do it.
@@ -319,7 +319,7 @@ jdrop_geo = 0
 
 ! If DELTA <= GAMMA3*RHO after an update, we set DELTA to RHO. GAMMA3 must be less than GAMMA2. The
 ! reason is as follows. Imagine a very successful step with DENORM = the un-updated DELTA = RHO.
-! Then TRRAD will update DELTA to GAMMA2*RHO. If GAMMA3 >= GAMMA2, then DELTA will be reset to RHO, 
+! Then TRRAD will update DELTA to GAMMA2*RHO. If GAMMA3 >= GAMMA2, then DELTA will be reset to RHO,
 ! which is not reasonable as D is very successful. See paragraph two of Sec. 5.2.5 in
 ! T. M. Ragonneau's thesis: "Model-Based Derivative-Free Optimization Methods and Software".
 ! According to test on 20230613, for COBYLA, this Powellful updating scheme of DELTA works slightly
@@ -376,7 +376,7 @@ do tr = 1, maxtr
     dnorm = min(delta, norm(d))
 
     ! Is the trust-region trial step short? Note that we compare DNORM with RHO, not DELTA.
-    ! Powell's code essentially defines SHORTD by SHORTD = (DNORM < HALF*RHO). In our tests, 
+    ! Powell's code essentially defines SHORTD by SHORTD = (DNORM < HALF*RHO). In our tests,
     ! TENTH seems to work better than HALF or QUART, especially for linearly constrained problems.
     ! Note that LINCOA has a slightly more sophisticated way of defining SHORTD, taking into account
     ! whether D causes a change to the active set. Should we try the same here?
@@ -412,7 +412,7 @@ do tr = 1, maxtr
 
         distsq(1:n) = [(sum((x - (sim(:, j) + sim(:, n+1)))**2), j = 1, n)]
         distsq(n+1) = sum((x-sim(:, n+1))**2)
-        if (any(distsq <= (1.0E-4_RP * rhoend)**2)) then
+        if (any(distsq <= (1.0E-3_RP * rhoend)**2)) then
             j = minloc(distsq, dim = 1, mask=.not. is_nan(distsq))
             f = fval(j)
             constr = conmat(:, j)
@@ -438,7 +438,7 @@ do tr = 1, maxtr
 
         ! Update DELTA. After this, DELTA < DNORM may hold.
         ! N.B.: 1. Powell's code uses RHO as the trust-region radius and updates it as follows.
-        ! Reduce RHO to GAMMA1*RHO if ADEQUATE_GEO is TRUE and either SHORTD is TRUE or RATIO < ETA1, 
+        ! Reduce RHO to GAMMA1*RHO if ADEQUATE_GEO is TRUE and either SHORTD is TRUE or RATIO < ETA1,
         ! and then revise RHO to RHOEND if its new value is not more than GAMMA3*RHOEND; RHO remains
         ! unchanged in all other cases; in particular, RHO is never increased.
         ! 2. Our implementation uses DELTA as the trust-region radius, while using RHO as a lower
@@ -464,7 +464,7 @@ do tr = 1, maxtr
         ximproved = (actrem > 0)  ! If ACTREM is NaN, then XIMPROVED should & will be FALSE.
 
         ! Set JDROP_TR to the index of the vertex to be replaced with X. JDROP_TR = 0 means there
-        ! is no good point to replace, and X will not be included into the simplex; in this case, 
+        ! is no good point to replace, and X will not be included into the simplex; in this case,
         ! the geometry of the simplex likely needs improvement, which will be handled below.
         jdrop_tr = setdrop_tr(ximproved, d, delta, rho, sim, simi)
 
@@ -514,7 +514,7 @@ do tr = 1, maxtr
     !----------------------------------------------------------------------------------------------!
 
     ! Comments on BAD_TRSTEP:
-    ! 1. Powell's definition of BAD_TRSTEP is as follows. The one used above seems to work better, 
+    ! 1. Powell's definition of BAD_TRSTEP is as follows. The one used above seems to work better,
     ! especially for linearly constrained problems due to the factor TENTH (= ETA1).
     ! !bad_trstep = (shortd .or. actrem <= 0 .or. actrem < TENTH*prerem .or. jdrop_tr == 0)
     ! Besides, Powell did not check PREREM > 0 in BAD_TRSTEP, which is reasonable to do but has
@@ -593,7 +593,7 @@ do tr = 1, maxtr
 
         distsq(1:n) = [(sum((x - (sim(:, j) + sim(:, n+1)))**2), j = 1, n)]
         distsq(n+1) = sum((x-sim(:, n+1))**2)
-        if (any(distsq <= (1.0E-4_RP * rhoend)**2)) then
+        if (any(distsq <= (1.0E-3_RP * rhoend)**2)) then
             j = minloc(distsq, dim = 1, mask=.not. is_nan(distsq))
             f = fval(j)
             constr = conmat(:, j)
@@ -839,7 +839,7 @@ prerec = ZERO
 ! 2. Even without an upper bound for the loop counter, the loop can occur at most N+1 times. This is
 ! because the update of CPEN does not decrease CPEN, and hence it can make vertex J (J <= N) become
 ! the new optimal vertex only if CVAL(J) is less than CVAL(N+1), which can happen at most N times.
-! See the paragraph below (9) in the COBYLA paper. After the "correct" optimal vertex is found, 
+! See the paragraph below (9) in the COBYLA paper. After the "correct" optimal vertex is found,
 ! one more loop is needed to calculate CPEN, and hence the loop can occur at most N+1 times.
 do iter = 1, n+1_IK
     ! Switch the best vertex of the current simplex to SIM(:, N+1).
@@ -867,7 +867,7 @@ do iter = 1, n+1_IK
     end if
 
     ! Powell's code defines BARMU = -PREREF/PREREC, and CPEN is increased to 2*BARMU if and
-    ! only if it is currently less than 1.5*BARMU, a very "Powellful" scheme. In our implementation, 
+    ! only if it is currently less than 1.5*BARMU, a very "Powellful" scheme. In our implementation,
     ! however, we set CPEN directly to the maximum between its current value and 2*BARMU while
     ! handling possible overflow. This simplifies the scheme without worsening the performance.
     cpen = max(cpen, min(-TWO * (preref/prerec), REALMAX))

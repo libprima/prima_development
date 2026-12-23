@@ -8,7 +8,7 @@ module newuob_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Saturday, April 06, 2024 PM11:48:25
+! Last Modified: Thu 24 Dec 2026 12:27:34 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -297,7 +297,7 @@ do tr = 1, maxtr
         do k = 1, npt
             distsq(k) = sum((x - (xbase + xpt(:, k)))**2)
         end do
-        if (any(distsq <= (1.0E-3_RP * rhoend)**2)) then
+        if (any(distsq <= (1.0E-2_RP * rhoend)**2)) then
             f = fval(minloc(distsq, dim=1))
         else
             call evaluate(calfun, x, f)
@@ -547,7 +547,7 @@ do tr = 1, maxtr
         do k = 1, npt
             distsq(k) = sum((x - (xbase + xpt(:, k)))**2)
         end do
-        if (any(distsq <= (1.0E-3_RP * rhoend)**2)) then
+        if (any(distsq <= (1.0E-2_RP * rhoend)**2)) then
             f = fval(minloc(distsq, dim=1))
         else
             call evaluate(calfun, x, f)
