@@ -42,7 +42,7 @@ module cobylb_mod
 !
 ! Started: July 2021
 !
-! Last Modified: Thu 24 Dec 2026 12:28:43 AM CST
+! Last Modified: Fri 25 Dec 2026 04:55:54 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -673,7 +673,7 @@ end do  ! End of DO TR = 1, MAXTR. The iterative procedure ends.
 !if (info == SMALL_TR_RADIUS .and. shortd .and. nf < maxfun) then
 !if (info == SMALL_TR_RADIUS .and. shortd .and. dnorm >= 1.0E-3 * rhoend .and. nf < maxfun) then
 !if (info == SMALL_TR_RADIUS .and. shortd .and. norm(x-sim(:, n+1)) > max(1.0E-3_RP*rhoend, EPS) .and. nf < maxfun) then
-if (info == SMALL_TR_RADIUS .and. shortd .and. norm(x-sim(:, n+1)) > 1.0E-3_RP*rhoend .and. nf < maxfun) then
+if (info == SMALL_TR_RADIUS .and. shortd .and. norm(x-sim(:, n+1)) > TENTH*rhoend .and. nf < maxfun) then
     ! Zaikun 20230615: UPDATEXFC or UPDATEPOLE is not called since the last trust-region step. Hence
     ! SIM(:, N+1) remains unchanged. Otherwise, SIM(:, N+1) + D would not make sense.
     x = sim(:, n+1) + d
