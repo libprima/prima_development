@@ -6,7 +6,7 @@ module preproc_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Wed 11 Feb 2026 10:52:38 PM CET
+! Last Modified: Sat 26 Dec 2026 09:49:13 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 ! N.B.: If all the inputs are valid, then PREPROC should do nothing.
@@ -225,11 +225,11 @@ end if
 
 ! When the difference between ETA1 and ETA2 is tiny, we force them to equal.
 ! See the explanation around RHOBEG and RHOEND for the reason.
-if (present(eta1) .and. present(eta2)) then
-    if (abs(eta1 - eta2) < 1.0E2_RP * EPS * max(abs(eta1), ONE)) then
-        eta2 = eta1
-    end if
-end if
+! if (present(eta1) .and. present(eta2)) then
+!     if (abs(eta1 - eta2) < 1.0E2_RP * EPS * max(abs(eta1), ONE)) then
+!         eta2 = eta1
+!     end if
+! end if
 
 if (present(eta1)) then
     if (is_nan(eta1)) then
@@ -286,14 +286,14 @@ end if
 
 ! Validate RHOBEG and RHOEND
 
-if (abs(rhobeg - rhoend) < 1.0E2_RP * EPS * max(abs(rhobeg), ONE)) then
-    ! When the data is passed from the interfaces (e.g., MEX) to the Fortran code, RHOBEG, and RHOEND
-    ! may change a bit. It was observed in a MATLAB test that MEX passed 1 to Fortran as
-    ! 0.99999999999999978. Therefore, if we set RHOEND = RHOBEG in the interfaces, then it may happen
-    ! that RHOEND > RHOBEG, which is considered as an invalid input. To avoid this situation, we
-    ! force RHOBEG and RHOEND to equal when the difference is tiny.
-    rhoend = rhobeg
-end if
+! if (abs(rhobeg - rhoend) < 1.0E2_RP * EPS * max(abs(rhobeg), ONE)) then
+!     ! When the data is passed from the interfaces (e.g., MEX) to the Fortran code, RHOBEG, and RHOEND
+!     ! may change a bit. It was observed in a MATLAB test that MEX passed 1 to Fortran as
+!     ! 0.99999999999999978. Therefore, if we set RHOEND = RHOBEG in the interfaces, then it may happen
+!     ! that RHOEND > RHOBEG, which is considered as an invalid input. To avoid this situation, we
+!     ! force RHOBEG and RHOEND to equal when the difference is tiny.
+!     rhoend = rhobeg
+! end if
 
 ! Revise the default values for RHOBEG/RHOEND according to the solver.
 if (lower(solver) == 'bobyqa') then
