@@ -15,7 +15,7 @@ module lincob_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Thursday, April 04, 2024 PM05:55:29
+! Last Modified: Sun 27 Dec 2026 04:24:45 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -423,23 +423,30 @@ do tr = 1, maxtr
     else
         ! Calculate the next value of the objective function.
         x = xbase + (xpt(:, kopt) + d)
-        call evaluate(calfun, x, f)
-        nf = nf + 1_IK
-
         ! Evaluate the constraints. They are used only for printing messages.
         constr_leq = matprod(Aeq, x) - beq
         constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
         cstrv = maximum([ZERO, constr])
 
-        ! Print a message about the function evaluation according to IPRINT.
-        call fmsg(solver, 'Trust region', iprint, nf, delta, f, x, cstrv, constr)
+        distsq = [(sum((xbase + xpt(:, k) - x)**2), k = 1, npt)]
+        k = minloc(distsq, dim=1)
+        if (.not. distsq(k) <= (1.0E-2_RP*rhoend)**2) then
+        call evaluate(calfun, x, f)
+        nf = nf + 1_IK
         ! Save X, F, CSTRV into the history.
         call savehist(nf, x, xhist, f, fhist, cstrv, chist)
         ! Save X, F, CSTRV into the filter.
         call savefilt(cstrv, ctol, cweight, f, x, nfilt, cfilt, ffilt, xfilt)
-
         ! Check whether to exit.
         subinfo = checkexit(maxfun, nf, cstrv, ctol, f, ftarget, x)
+        else
+            f = fval(k)
+            subinfo = INFO_DFT
+        end if
+
+        ! Print a message about the function evaluation according to IPRINT.
+        call fmsg(solver, 'Trust region', iprint, nf, delta, f, x, cstrv, constr)
+
         if (subinfo /= INFO_DFT) then
             info = subinfo
             exit
@@ -581,23 +588,30 @@ do tr = 1, maxtr
 
         ! Calculate the next value of the objective function.
         x = xbase + (xpt(:, kopt) + d)
-        call evaluate(calfun, x, f)
-        nf = nf + 1_IK
-
         ! Evaluate the constraints. They are used only for printing messages.
         constr_leq = matprod(Aeq, x) - beq
         constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
         cstrv = maximum([ZERO, constr])
 
-        ! Print a message about the function evaluation according to IPRINT.
-        call fmsg(solver, 'Geometry', iprint, nf, delbar, f, x, cstrv, constr)
+        distsq = [(sum((xbase + xpt(:, k) - x)**2), k = 1, npt)]
+        k = minloc(distsq, dim=1)
+        if (.not. distsq(k) <= (1.0E-2_RP*rhoend)**2) then
+        call evaluate(calfun, x, f)
+        nf = nf + 1_IK
         ! Save X, F, CSTRV into the history.
         call savehist(nf, x, xhist, f, fhist, cstrv, chist)
         ! Save X, F, CSTRV into the filter.
         call savefilt(cstrv, ctol, cweight, f, x, nfilt, cfilt, ffilt, xfilt)
-
         ! Check whether to exit.
         subinfo = checkexit(maxfun, nf, cstrv, ctol, f, ftarget, x)
+        else
+            f = fval(k)
+            subinfo = INFO_DFT
+        end if
+
+        ! Print a message about the function evaluation according to IPRINT.
+        call fmsg(solver, 'Geometry', iprint, nf, delbar, f, x, cstrv, constr)
+
         if (subinfo /= INFO_DFT) then
             info = subinfo
             exit
@@ -670,18 +684,24 @@ end do  ! End of DO TR = 1, MAXTR. The iterative procedure ends.
 ! Return from the calculation, after trying the Newton-Raphson step if it has not been tried yet.
 if (info == SMALL_TR_RADIUS .and. shortd .and. dnorm > TENTH * rhoend .and. nf < maxfun) then
     x = xbase + (xpt(:, kopt) + d)
-    call evaluate(calfun, x, f)
-    nf = nf + 1_IK
     constr_leq = matprod(Aeq, x) - beq
     constr = [xl(ixl) - x(ixl), x(ixu) - xu(ixu), -constr_leq, constr_leq, matprod(Aineq, x) - bineq]
     cstrv = maximum([ZERO, constr])
-    ! Print a message about the function evaluation according to IPRINT.
-    ! Zaikun 20230512: DELTA has been updated. RHO is only indicative here. TO BE IMPROVED.
-    call fmsg(solver, 'Trust region', iprint, nf, rho, f, x, cstrv, constr)
+    distsq = [(sum((xbase + xpt(:, k) - x)**2), k = 1, npt)]
+    k = minloc(distsq, dim=1)
+    if (.not. distsq(k) <= (TENTH*rhoend)**2) then
+    call evaluate(calfun, x, f)
+    nf = nf + 1_IK
     ! Save X, F, CSTRV into the history.
     call savehist(nf, x, xhist, f, fhist, cstrv, chist)
     ! Save X, F, CSTRV into the filter.
     call savefilt(cstrv, ctol, cweight, f, x, nfilt, cfilt, ffilt, xfilt)
+    else
+        f = fval(k)
+    end if
+    ! Print a message about the function evaluation according to IPRINT.
+    ! Zaikun 20230512: DELTA has been updated. RHO is only indicative here. TO BE IMPROVED.
+    call fmsg(solver, 'Trust region', iprint, nf, rho, f, x, cstrv, constr)
 end if
 
 ! Return the best calculated values of the variables.
