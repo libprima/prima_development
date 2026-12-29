@@ -8,7 +8,7 @@ module trustregion_mod
 !
 ! Started: February 2022
 !
-! Last Modified: Tuesday, March 12, 2024 PM07:49:34
+! Last Modified: Tue 29 Dec 2026 08:15:13 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -527,7 +527,7 @@ do iter = 1, maxiter
         exit
     end if
     !grid_size = nint(17.0_RP * hangt_bd + 4.1_RP, kind(grid_size))  ! Powell's version
-    grid_size = 2_IK * nint(17.0_RP * hangt_bd + 4.1_RP, kind(grid_size))  ! It doubles the value in Powell's code
+    grid_size = 2_IK * nint(17.0 * real(hangt_bd) + 4.1, kind(grid_size))  ! It doubles the value in Powell's code
     !!MATLAB: grid_size = 2 * round(17 * hangt_bd + 4.1)
     hangt = interval_max(interval_fun_trsbox, ZERO, hangt_bd, args, grid_size)
     sdec = interval_fun_trsbox(hangt, args)

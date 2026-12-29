@@ -39,7 +39,7 @@ module linalg_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Thu 12 Feb 2026 05:15:11 PM CET
+! Last Modified: Tue 29 Dec 2026 10:21:51 PM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -2448,7 +2448,7 @@ function linspace_r(xstart, xstop, n) result(x)
 ! Similar to the function `linspace` in MATLAB and Python, this function generates N evenly spaced
 ! numbers, the space between the consecutive points being (XSTOP-XSTART)/(N-1).
 !--------------------------------------------------------------------------------------------------!
-use, non_intrinsic :: consts_mod, only : RP, IK, ZERO, DEBUGGING
+use, non_intrinsic :: consts_mod, only : DP, RP, IK, ZERO, DEBUGGING
 use, non_intrinsic :: debug_mod, only : assert
 implicit none
 
@@ -2463,6 +2463,10 @@ character(len=*), parameter :: srname = 'LINSPACE_R'
 integer(IK) :: i
 integer(IK) :: nm
 real(RP) :: xunit
+real(DP) :: xunit_dp
+real(DP) :: x_dp(max(n, 0_IK))
+real(DP) :: xstart_dp
+real(DP) :: xstop_dp
 
 !====================!
 ! Calculation starts !
@@ -2474,17 +2478,35 @@ end if
 
 nm = n - 1_IK
 
+xstart_dp = real(xstart, DP)
+xstop_dp = real(xstop, DP)
+
 if (n == 1 .or. (xstart <= xstop .and. xstop <= xstart)) then
     x = xstop
 elseif (abs(xstart) <= abs(xstop) .and. abs(xstop) <= abs(xstart)) then
-    xunit = xstop / real(nm, RP)
-    x = xunit * real([(i, i=-nm, nm, 2_IK)], RP)
-    if (modulo(nm, 2_IK) == 0) then
-        x(1_IK + nm / 2_IK) = ZERO
+    if (precision(0.0_RP) <= precision(0.0_DP)) then
+        xunit_dp = xstop_dp / real(nm, DP)
+        x_dp = xunit_dp * real([(i, i=-nm, nm, 2_IK)], DP)
+        if (modulo(nm, 2_IK) == 0) then
+            x_dp(1_IK + nm / 2_IK) = 0.0_DP
+        end if
+        x = real(x_dp, RP)
+    else
+        xunit = xstop / real(nm, RP)
+        x = xunit * real([(i, i=-nm, nm, 2_IK)], RP)
+        if (modulo(nm, 2_IK) == 0) then
+            x(1_IK + nm / 2_IK) = ZERO
+        end if
     end if
 else
-    xunit = (xstop - xstart) / real(nm, RP)
-    x = xstart + xunit * real([(i, i=0, nm)], RP)
+    if (precision(0.0_RP) <= precision(0.0_DP)) then
+        xunit_dp = (xstop_dp - xstart_dp) / real(nm, DP)
+        x_dp = xstart_dp + xunit_dp * real([(i, i=0, nm)], DP)
+        x = real(x_dp, RP)
+    else
+        xunit = (xstop - xstart) / real(nm, RP)
+        x = xstart + xunit * real([(i, i=0, nm)], RP)
+    end if
 end if
 
 if (n >= 1) then ! Indeed, N < 1 cannot happen due to the quick return when N <= 0.
