@@ -39,7 +39,7 @@ module linalg_mod
 !
 ! Started: July 2020
 !
-! Last Modified: Wed 30 Dec 2026 10:34:33 AM CST
+! Last Modified: Wed 30 Dec 2026 11:59:04 AM CST
 !--------------------------------------------------------------------------------------------------!
 
 implicit none
@@ -2540,12 +2540,27 @@ integer(IK), intent(in) :: n
 integer(IK) :: x(max(n, 0_IK))
 ! Local variables
 character(len=*), parameter :: srname = 'LINSPACE_I'
+integer(IK) :: i
+integer(IK) :: step
+logical :: integer_step
 
 !====================!
 ! Calculation starts !
 !====================!
 
-x = nint(linspace_r(real(xstart, RP), real(xstop, RP), n), IK)  ! Rounded to the closest integer.
+if (n <= 1) then
+    x = xstop
+    return
+end if
+
+integer_step = (modulo(xstop - xstart, n - 1_IK) == 0)
+
+if (integer_step) then
+    step = (xstop - xstart) / (n - 1_IK)
+    x = [(xstart + step * (i - 1_IK), i=1, n)]
+else
+    x = nint(linspace_r(real(xstart, RP), real(xstop, RP), n), IK)  ! Rounded to the closest integer.
+end if
 
 !====================!
 !  Calculation ends  !
